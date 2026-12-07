@@ -1,3 +1,3 @@
 bd.url:jdbc:mysql://localhost:3306/place_de_marche?allowPublicKeyRetrieval=true&useSSL=false
 bd.username:root
-bd.password:Franklinsaint73
+bd.password: VOTRE_MOT_DE_PASSE
