@@ -33,7 +33,7 @@ public class ConnexionBD {
         }
 
         public Connection ouvrir() throws SQLException{
-           return DriverManager.getConnection(url,utilisateur,motDePasse);
+        return DriverManager.getConnection(url,utilisateur,motDePasse);
         }
     }
 

@@ -1,13 +1,20 @@
 package sn.isep.marketplace.modele;
-
+import  sn.isep.marketplace.util.ConnexionBD;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
+import java.util.Scanner;
+import java.io.IOException;
+import java.io.InputStream;
+import sn.isep.marketplace.dao.JdbcProduitDao;
+import java.sql.*;
 
 /** Fiche produit commune à toutes les boutiques qui le vendent (EF-06). */
 public class Produit {
 
     private Long id;
+    // le type de categorie était catégorie lui même, je ne comprends pas
     private Categorie categorie;
     private String nom;
     private String description;
@@ -85,4 +92,4 @@ public class Produit {
     public void setAttributs(List<AttributProduit> attributs) {
         this.attributs = attributs;
     }
-}
+    }

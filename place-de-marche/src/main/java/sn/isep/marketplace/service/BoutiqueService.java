@@ -30,7 +30,7 @@ public class BoutiqueService {
     }
 
     public Boutique demanderOuverture(Utilisateur demandeur, String nom, String description,
-                                      String coordonneesReversement) throws SQLException {
+    String coordonneesReversement) throws SQLException {
         if (nom == null || nom.isBlank()) {
             throw new OperationInterditeException("Le nom de la boutique est obligatoire.");
         }
