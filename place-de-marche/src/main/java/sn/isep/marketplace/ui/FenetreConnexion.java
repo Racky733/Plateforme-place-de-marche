@@ -65,7 +65,7 @@ public class FenetreConnexion extends JFrame {
     }
 
     private JPanel creerPanneauMarque() {
-        JLabel logo = new JLabel("◆ Marketplace");
+        JLabel logo = new JLabel("Marketplace");
         logo.setFont(Theme.POLICE_GRAS);
         logo.setForeground(Color.WHITE);
 

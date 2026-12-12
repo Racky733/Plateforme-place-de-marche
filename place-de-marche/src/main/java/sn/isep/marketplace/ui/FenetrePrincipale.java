@@ -15,12 +15,13 @@ import javax.swing.SwingConstants;
 
 import sn.isep.marketplace.modele.Role;
 import sn.isep.marketplace.modele.Utilisateur;
+import sn.isep.marketplace.service.BoutiqueService;
 import sn.isep.marketplace.service.CatalogueService;
+import sn.isep.marketplace.service.StockService;
 import sn.isep.marketplace.util.ConnexionBD;
 
 public class FenetrePrincipale extends JFrame {
 
-    private final ConnexionBD bd;
     private final Utilisateur utilisateur;
 
     private final CardLayout cartes = new CardLayout();
@@ -30,7 +31,6 @@ public class FenetrePrincipale extends JFrame {
 
     public FenetrePrincipale(ConnexionBD bd, Utilisateur utilisateur) {
         super("Place de marché");
-        this.bd = bd;
         this.utilisateur = utilisateur;
 
         menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
@@ -38,7 +38,7 @@ public class FenetrePrincipale extends JFrame {
         menu.setPreferredSize(new Dimension(220, 0));
         menu.setBorder(BorderFactory.createEmptyBorder(24, 14, 20, 14));
 
-        JLabel logo = new JLabel("◆ Marketplace");
+        JLabel logo = new JLabel("Marketplace");
         logo.setFont(Theme.POLICE_GRAS.deriveFont(18f));
         logo.setForeground(Color.WHITE);
         logo.setAlignmentX(LEFT_ALIGNMENT);
@@ -47,10 +47,13 @@ public class FenetrePrincipale extends JFrame {
 
         ajouterPage("Catalogue", new PanneauCatalogue(new CatalogueService(bd)));
         if (utilisateur.getRole() == Role.VENDEUR) {
-            ajouterPage("Mes offres", pageAVenir("Espace vendeur"));
+            ajouterPage("Mes offres", new PanneauMesOffres(utilisateur, new CatalogueService(bd), new StockService(bd)));
+        }
+        if (utilisateur.getRole() != Role.ADMIN) {
+            ajouterPage("Ma boutique", new PanneauMaBoutique(utilisateur, new BoutiqueService(bd)));
         }
         if (utilisateur.getRole() == Role.ADMIN) {
-            ajouterPage("Administration", pageAVenir("Espace administrateur"));
+            ajouterPage("Administration", new PanneauAdministration(utilisateur, new BoutiqueService(bd), new CatalogueService(bd)));
         }
 
         menu.add(Box.createVerticalGlue());
@@ -108,13 +111,5 @@ public class FenetrePrincipale extends JFrame {
         carte.add(nom, BorderLayout.NORTH);
         carte.add(role, BorderLayout.SOUTH);
         return carte;
-    }
-
-    private JPanel pageAVenir(String titre) {
-        JPanel page = new JPanel(new BorderLayout());
-        page.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
-        page.add(Theme.titrePage(titre), BorderLayout.NORTH);
-        page.add(new JLabel("À venir", SwingConstants.CENTER), BorderLayout.CENTER);
-        return page;
     }
 }
