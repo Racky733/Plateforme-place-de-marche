@@ -60,6 +60,13 @@ public class BoutiqueService {
         }
     }
 
+    public List<Boutique> listerBoutiques(Utilisateur admin, StatutBoutique statut) throws SQLException {
+        verifierAdmin(admin);
+        try (Connection c = bd.ouvrir()) {
+            return boutiqueDao.listerParStatut(c, statut);
+        }
+    }
+
     public void valider(Utilisateur admin, long boutiqueId) throws SQLException {
         verifierAdmin(admin);
         try (Connection c = bd.ouvrir()) {

@@ -181,7 +181,14 @@ public class CatalogueService {
     public List<Offre> listerMesOffres(Utilisateur vendeur) throws SQLException {
         verifierRole(vendeur, Role.VENDEUR);
         try (Connection c = bd.ouvrir()) {
-            return offreDao.listerParBoutique(c, chargerBoutiqueDe(c, vendeur));
+            List<Offre> offres = offreDao.listerParBoutique(c, chargerBoutiqueDe(c, vendeur));
+            for (Offre o : offres) {
+                Optional<Produit> produit = produitDao.trouverParId(c, o.getProduit().getId());
+                if (produit.isPresent()) {
+                    o.setProduit(produit.get());
+                }
+            }
+            return offres;
         }
     }
 
