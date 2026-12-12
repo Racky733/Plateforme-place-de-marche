@@ -19,18 +19,6 @@ public class Commande {
     // Une commande possède plusieurs sous-commandes
     private List<SousCommande> sousCommandes = new ArrayList<>();
 
-    public Commande(long id, String numero, long utilisateur_id,
-                    long adresse_id, long montant) {
-
-        this.id = id;
-        this.numero = numero;
-        this.utilisateur_id = utilisateur_id;
-        this.adresse_id = adresse_id;
-        this.dateCreation = LocalDateTime.now();
-        this.dateExpiration = dateCreation.plusDays(7);
-        this.statut = StatutCommande.EN_ATTENTE;
-        this.montant = montant;
-    }
 
     public class SousCommande {
 
