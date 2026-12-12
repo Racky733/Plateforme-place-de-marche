@@ -1,11 +1,6 @@
 package sn.isep.marketplace.modele;
 
-public class StatutCommande {
-    /**
-     * InnerStatutCommande
-     */
-    public enum InnerStatutCommande {
+public enum StatutCommande {
+
     EN_ATTENTE, PAYEE, EN_PREPARATION, EXPEDIEE, LIVREE
-    }
-    
 }

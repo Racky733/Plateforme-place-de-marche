@@ -177,6 +177,7 @@ public class FenetreConnexion extends JFrame {
                     champEmailInscription.getText().trim(),
                     new String(champMotDePasseInscription.getPassword()),
                     champTelephone.getText().trim());
+
             JOptionPane.showMessageDialog(this, "Compte créé. Vous pouvez vous connecter.");
             champEmail.setText(champEmailInscription.getText().trim());
             cartes.show(formulaires, "connexion");
