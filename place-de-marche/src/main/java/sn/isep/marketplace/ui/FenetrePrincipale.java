@@ -17,6 +17,7 @@ import sn.isep.marketplace.modele.Role;
 import sn.isep.marketplace.modele.Utilisateur;
 import sn.isep.marketplace.service.BoutiqueService;
 import sn.isep.marketplace.service.CatalogueService;
+import sn.isep.marketplace.service.RechercheService;
 import sn.isep.marketplace.service.StockService;
 import sn.isep.marketplace.util.ConnexionBD;
 
@@ -45,6 +46,7 @@ public class FenetrePrincipale extends JFrame {
         menu.add(logo);
         menu.add(Box.createVerticalStrut(30));
 
+        ajouterPage("Recherche", new PanneauRecherche(new RechercheService(bd), new CatalogueService(bd)));
         ajouterPage("Catalogue", new PanneauCatalogue(new CatalogueService(bd)));
         if (utilisateur.getRole() == Role.VENDEUR) {
             ajouterPage("Mes offres", new PanneauMesOffres(utilisateur, new CatalogueService(bd), new StockService(bd)));
