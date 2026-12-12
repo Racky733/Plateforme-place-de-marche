@@ -9,8 +9,8 @@ public class Commande {
 
     private long id;
     private String numero;
-    private long utilisateur_id;
-    private long adresse_id;
+    private long utilisateurId;
+    private long adresseId;
     private LocalDateTime dateCreation;
     private LocalDateTime dateExpiration;
     private StatutCommande statut;
@@ -52,5 +52,48 @@ public class Commande {
 
     public void division() {
         // La logique de division sera ajoutée ici
+        
+    }
+    public void setId(){
+        this.id = id;
+    }
+    public void setNumero(){
+        this.numero = numero;
+    }
+    public void setUtilisateurId(){
+        this.utilisateurId = utilisateurId;
+    }
+    public void setAdresseId(){
+        this.adresseId = adresseId;
+    }
+    public void setDateCreation(){
+        this.dateCreation = LocalDateTime.now();
+    }
+    public void setDateExpiration(){
+        this.dateExpiration = dateExpiration;
+    }
+    public void setStatutCommande(){
+        this.statut = statut.EN_ATTENTE;
+    }
+    public long getid(){
+        return id;
+    }
+    public String getNumero(){
+        return numero;
+    }
+    public long getUtilisateurId(){
+        return utilisateurId;
+    }
+    public long getAdresseId(){
+        return adresseId;
+    }
+    public LocalDateTime getDateCreation(){
+        return dateCreation;
+    }
+    public LocalDateTime getDateExpiration(){
+        return dateExpiration;
+    }
+    public StatutCommande getStatutCommande(){
+        return statut;
     }
 }
