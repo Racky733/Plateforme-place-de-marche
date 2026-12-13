@@ -55,4 +55,11 @@ public class CritereRecherche {
     public void setPage(int page) { this.page = page; }
     public int getTaillePage() { return taillePage; }
     public void setTaillePage(int taillePage) { this.taillePage = taillePage; }
+
+    // Clé unique de la recherche, pour le cache : deux recherches identiques donnent la même clé
+    public String cle() {
+        return texte.toLowerCase() + "|" + categories + "|" + marques + "|" + boutiques + "|" + attributs
+                + "|" + prixMin + "|" + prixMax + "|" + disponibleSeulement + "|" + noteMin
+                + "|" + tri + "|" + page + "|" + taillePage;
+    }
 }

@@ -16,6 +16,7 @@ import sn.isep.marketplace.modele.OperationInterditeException;
 import sn.isep.marketplace.modele.Role;
 import sn.isep.marketplace.modele.StatutBoutique;
 import sn.isep.marketplace.modele.Utilisateur;
+import sn.isep.marketplace.util.Caches;
 import sn.isep.marketplace.util.ConnexionBD;
 
 public class BoutiqueService {
@@ -30,7 +31,7 @@ public class BoutiqueService {
     }
 
     public Boutique demanderOuverture(Utilisateur demandeur, String nom, String description,
-    String coordonneesReversement) throws SQLException {
+                                      String coordonneesReversement) throws SQLException {
         if (nom == null || nom.isBlank()) {
             throw new OperationInterditeException("Le nom de la boutique est obligatoire.");
         }
@@ -82,6 +83,8 @@ public class BoutiqueService {
                 throw e;
             }
         }
+        Caches.viderRecherches();       // le résultat des recherches change (offres visibles ou non)
+        Caches.OFFRES.vider();
     }
 
     public void rejeter(Utilisateur admin, long boutiqueId) throws SQLException {
@@ -108,6 +111,8 @@ public class BoutiqueService {
                 throw e;
             }
         }
+        Caches.viderRecherches();       // le résultat des recherches change (offres visibles ou non)
+        Caches.OFFRES.vider();
     }
 
     public void reactiver(Utilisateur admin, long boutiqueId) throws SQLException {
@@ -117,6 +122,8 @@ public class BoutiqueService {
             b.reactiver();
             boutiqueDao.modifierStatut(c, b.getId(), b.getStatut());
         }
+        Caches.viderRecherches();       // le résultat des recherches change (offres visibles ou non)
+        Caches.OFFRES.vider();
     }
 
     private Boutique chargerBoutique(Connection c, long boutiqueId) throws SQLException {

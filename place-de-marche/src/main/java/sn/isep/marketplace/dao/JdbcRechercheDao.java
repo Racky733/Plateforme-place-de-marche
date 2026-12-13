@@ -12,6 +12,7 @@ import sn.isep.marketplace.modele.CritereRecherche;
 import sn.isep.marketplace.modele.ProduitTrouve;
 import sn.isep.marketplace.modele.ResultatRecherche;
 import sn.isep.marketplace.modele.ValeurFacette;
+import sn.isep.marketplace.util.Caches;
 
 /**
  * Recherche à facettes (EF-09 à EF-12).
@@ -21,10 +22,17 @@ import sn.isep.marketplace.modele.ValeurFacette;
  */
 public class JdbcRechercheDao implements RechercheDao {
 
+    // Forme « jointure » : une ligne par offre (utile quand on a besoin des offres : prix min, vendeurs)
     private static final String FROM =
             " FROM produit p"
             + " JOIN offre o ON o.produit_id = p.id AND o.active = TRUE"
             + " JOIN boutique b ON b.id = o.boutique_id AND b.statut = 'VALIDEE'";
+
+    // Forme « EXISTS » : une ligne par produit, MySQL s'arrête dès qu'il trouve UNE offre valable.
+    // Plus rapide pour compter des produits (plus besoin de COUNT(DISTINCT ...)) - optimisation J4.
+    private static final String EXISTE_OFFRE =
+            " AND EXISTS (SELECT 1 FROM offre o JOIN boutique b ON b.id = o.boutique_id AND b.statut = 'VALIDEE'"
+            + " WHERE o.produit_id = p.id AND o.active = TRUE";
 
     private static final String MATCH = "MATCH(p.nom, p.description) AGAINST (? IN BOOLEAN MODE)";
 
@@ -45,11 +53,17 @@ public class JdbcRechercheDao implements RechercheDao {
 
     private int compterProduits(Connection c, CritereRecherche critere) throws SQLException {
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT COUNT(DISTINCT p.id)" + FROM + where(critere, null, params);
-        try (PreparedStatement ps = preparer(c, sql, params); ResultSet rs = ps.executeQuery()) {
-            rs.next();
-            return rs.getInt(1);
+        String sql = "SELECT COUNT(*) FROM produit p" + whereExiste(critere, null, params);
+        String cle = sql + params;
+        Integer total = Caches.TOTAUX.lire(cle);
+        if (total == null) {
+            try (PreparedStatement ps = preparer(c, sql, params); ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                total = rs.getInt(1);
+            }
+            Caches.TOTAUX.mettre(cle, total);
         }
+        return total;
     }
 
     private List<ProduitTrouve> listerProduits(Connection c, CritereRecherche critere) throws SQLException {
@@ -100,17 +114,17 @@ public class JdbcRechercheDao implements RechercheDao {
 
     private List<ValeurFacette> facetteCategories(Connection c, CritereRecherche critere) throws SQLException {
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT cat.id, cat.nom, COUNT(DISTINCT p.id)" + FROM
+        String sql = "SELECT cat.id, cat.nom, COUNT(*) FROM produit p"
                 + " JOIN categorie cat ON cat.id = p.categorie_id"
-                + where(critere, FACETTE_CATEGORIE, params)
+                + whereExiste(critere, FACETTE_CATEGORIE, params)
                 + " GROUP BY cat.id, cat.nom ORDER BY 3 DESC, cat.nom";
         return lireFacette(c, sql, params);
     }
 
     private List<ValeurFacette> facetteMarques(Connection c, CritereRecherche critere) throws SQLException {
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT p.marque, p.marque, COUNT(DISTINCT p.id)" + FROM
-                + where(critere, FACETTE_MARQUE, params) + " AND p.marque IS NOT NULL"
+        String sql = "SELECT p.marque, p.marque, COUNT(*) FROM produit p"
+                + whereExiste(critere, FACETTE_MARQUE, params) + " AND p.marque IS NOT NULL"
                 + " GROUP BY p.marque ORDER BY 3 DESC, p.marque";
         return lireFacette(c, sql, params);
     }
@@ -128,50 +142,65 @@ public class JdbcRechercheDao implements RechercheDao {
             throws SQLException {
         // 1) Tous les attributs, avec tous les filtres appliqués
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT a.nom, a.valeur, COUNT(DISTINCT p.id)" + FROM
-                + " JOIN attribut_produit a ON a.produit_id = p.id"
-                + where(critere, null, params)
+        String sql = "SELECT a.nom, a.valeur, COUNT(*) FROM attribut_produit a"
+                + " JOIN produit p ON p.id = a.produit_id"
+                + whereExiste(critere, null, params)
                 + " GROUP BY a.nom, a.valeur ORDER BY a.nom, 3 DESC, a.valeur";
-        try (PreparedStatement ps = preparer(c, sql, params); ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                String nom = rs.getString(1);
-                if (!facettes.containsKey(nom)) {
-                    facettes.put(nom, new ArrayList<>());
-                }
-                facettes.get(nom).add(new ValeurFacette(rs.getString(2), rs.getString(2), rs.getInt(3)));
+        // lireFacette range (nom, valeur, nombre) dans (code, libellé, nombre)
+        for (ValeurFacette v : lireFacette(c, sql, params)) {
+            String nom = v.getCode();
+            if (!facettes.containsKey(nom)) {
+                facettes.put(nom, new ArrayList<>());
             }
+            facettes.get(nom).add(new ValeurFacette(v.getLibelle(), v.getLibelle(), v.getNombre()));
         }
         // 2) Pour un attribut déjà coché, on recompte sans son propre filtre
         for (String nom : critere.getAttributs().keySet()) {
             List<Object> p2 = new ArrayList<>();
-            String sql2 = "SELECT a.valeur, a.valeur, COUNT(DISTINCT p.id)" + FROM
-                    + " JOIN attribut_produit a ON a.produit_id = p.id"
-                    + where(critere, nom, p2) + " AND a.nom = ?"
+            String sql2 = "SELECT a.valeur, a.valeur, COUNT(*) FROM attribut_produit a"
+                    + " JOIN produit p ON p.id = a.produit_id"
+                    + whereExiste(critere, nom, p2) + " AND a.nom = ?"
                     + " GROUP BY a.valeur ORDER BY 3 DESC, a.valeur";
             p2.add(nom);
             facettes.put(nom, lireFacette(c, sql2, p2));
         }
     }
 
+    // Cache des comptages de facettes (J4) : la clé est la requête SQL + ses paramètres
     private List<ValeurFacette> lireFacette(Connection c, String sql, List<Object> params) throws SQLException {
-        List<ValeurFacette> valeurs = new ArrayList<>();
+        String cle = sql + params;
+        List<ValeurFacette> valeurs = Caches.FACETTES.lire(cle);
+        if (valeurs != null) {
+            return valeurs;
+        }
+        valeurs = new ArrayList<>();
         try (PreparedStatement ps = preparer(c, sql, params); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 valeurs.add(new ValeurFacette(rs.getString(1), rs.getString(2), rs.getInt(3)));
             }
         }
+        Caches.FACETTES.mettre(cle, valeurs);
         return valeurs;
     }
 
     // ---------- Construction du WHERE ----------
 
     /**
-     * Construit « WHERE ... AND ... » à partir des critères.
+     * Forme jointure : « WHERE ... » avec les conditions sur le produit puis sur l'offre.
      * @param exclure nom d'une facette dont on ignore le filtre (null = tous les filtres)
      */
     private String where(CritereRecherche critere, String exclure, List<Object> params) {
-        StringBuilder w = new StringBuilder(" WHERE 1 = 1");
+        return " WHERE 1 = 1" + conditionsProduit(critere, exclure, params) + conditionsOffre(critere, exclure, params);
+    }
 
+    /** Forme EXISTS : conditions sur le produit, puis « il existe une offre valable qui respecte les filtres ». */
+    private String whereExiste(CritereRecherche critere, String exclure, List<Object> params) {
+        return " WHERE 1 = 1" + conditionsProduit(critere, exclure, params)
+                + EXISTE_OFFRE + conditionsOffre(critere, exclure, params) + ")";
+    }
+
+    private String conditionsProduit(CritereRecherche critere, String exclure, List<Object> params) {
+        StringBuilder w = new StringBuilder();
         if (!critere.getTexte().isEmpty()) {
             w.append(" AND ").append(MATCH);
             params.add(texteBooleen(critere.getTexte()));
@@ -184,10 +213,6 @@ public class JdbcRechercheDao implements RechercheDao {
             w.append(" AND p.marque IN (").append(marques(critere.getMarques().size())).append(")");
             params.addAll(critere.getMarques());
         }
-        if (!FACETTE_VENDEUR.equals(exclure) && !critere.getBoutiques().isEmpty()) {
-            w.append(" AND o.boutique_id IN (").append(marques(critere.getBoutiques().size())).append(")");
-            params.addAll(critere.getBoutiques());
-        }
         for (Map.Entry<String, List<String>> attribut : critere.getAttributs().entrySet()) {
             if (attribut.getKey().equals(exclure) || attribut.getValue().isEmpty()) {
                 continue;
@@ -196,6 +221,24 @@ public class JdbcRechercheDao implements RechercheDao {
                     .append(marques(attribut.getValue().size())).append("))");
             params.add(attribut.getKey());
             params.addAll(attribut.getValue());
+        }
+        if (critere.getNoteMin() != null) {
+            // Sous-requête NON corrélée, dans une table dérivée « notes » : MySQL la calcule UNE fois
+            // (avant : la moyenne était recalculée pour chaque produit)
+            w.append(" AND p.id IN (SELECT produit_id FROM (SELECT o2.produit_id FROM avis av"
+                    + " JOIN ligne_commande lc ON lc.id = av.ligne_commande_id"
+                    + " JOIN offre o2 ON o2.id = lc.offre_id"
+                    + " GROUP BY o2.produit_id HAVING AVG(av.note) >= ?) notes)");
+            params.add(critere.getNoteMin());
+        }
+        return w.toString();
+    }
+
+    private String conditionsOffre(CritereRecherche critere, String exclure, List<Object> params) {
+        StringBuilder w = new StringBuilder();
+        if (!FACETTE_VENDEUR.equals(exclure) && !critere.getBoutiques().isEmpty()) {
+            w.append(" AND o.boutique_id IN (").append(marques(critere.getBoutiques().size())).append(")");
+            params.addAll(critere.getBoutiques());
         }
         if (critere.getPrixMin() != null) {
             w.append(" AND o.prix >= ?");
@@ -207,12 +250,6 @@ public class JdbcRechercheDao implements RechercheDao {
         }
         if (critere.isDisponibleSeulement()) {
             w.append(" AND o.stock_physique - o.stock_reserve > 0");
-        }
-        if (critere.getNoteMin() != null) {
-            w.append(" AND (SELECT AVG(av.note) FROM avis av"
-                    + " JOIN ligne_commande lc ON lc.id = av.ligne_commande_id"
-                    + " JOIN offre o2 ON o2.id = lc.offre_id WHERE o2.produit_id = p.id) >= ?");
-            params.add(critere.getNoteMin());
         }
         return w.toString();
     }

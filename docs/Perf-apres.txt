@@ -1,0 +1,8 @@
+Campagne APRES du 2026-12-13T01:57:59 : 100 threads, 300 s, pool = 20, cache = oui, index J4 = oui
+Recherche          850198 appels | p50      0 ms | p95    403 ms | max   3763 ms | erreurs  0.00 % | refus métier 0   (cible p95 < 500 ms)
+Fiche produit      242838 appels | p50      0 ms | p95      4 ms | max    599 ms | erreurs  0.00 % | refus métier 0   (cible p95 < 200 ms)
+Commande           121913 appels | p50      2 ms | p95     16 ms | max    602 ms | erreurs  0.00 % | refus métier 105672
+Survente (stock négatif) : 0 cas   (cible 0)
+Recherches : 796020 trouvés / 913514 lectures (87 %), 177 entrées
+Fiches produit : 224421 trouvés / 242838 lectures (92 %), 18416 entrées
+Connexions MySQL ouvertes par le pool : 20

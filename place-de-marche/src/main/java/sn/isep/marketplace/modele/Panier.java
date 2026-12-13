@@ -38,7 +38,7 @@ public class Panier {
     
     //ajouterais les paramètres de la commande
     public void valider(){
-        Commande c = new Commande();
+        //Commande c = new Commande();
     }
     // j'essaierais d'ajouter l'ID des differentes boutiques au constructeur
     public void ajouter(){

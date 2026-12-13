@@ -1,0 +1,5 @@
+Campagne AVANT du 2026-12-13T01:52:53 : 100 threads, 300 s, pool = aucun, cache = non, index J4 = non
+Recherche            3971 appels | p50   5340 ms | p95  21841 ms | max 123875 ms | erreurs  0.00 % | refus métier 0   (cible p95 < 500 ms)
+Fiche produit        1172 appels | p50     25 ms | p95     51 ms | max    470 ms | erreurs  0.00 % | refus métier 0   (cible p95 < 200 ms)
+Commande              520 appels | p50     20 ms | p95     43 ms | max    429 ms | erreurs  0.00 % | refus métier 22
+Survente (stock négatif) : 0 cas   (cible 0)

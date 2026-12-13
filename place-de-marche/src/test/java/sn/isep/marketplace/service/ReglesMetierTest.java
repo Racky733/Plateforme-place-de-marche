@@ -33,6 +33,7 @@ import sn.isep.marketplace.modele.Produit;
 import sn.isep.marketplace.modele.Role;
 import sn.isep.marketplace.modele.StockInsuffisantException;
 import sn.isep.marketplace.modele.Utilisateur;
+import sn.isep.marketplace.util.Caches;
 import sn.isep.marketplace.util.ConnexionBD;
 
 class ReglesMetierTest {
@@ -60,6 +61,7 @@ class ReglesMetierTest {
         boutiqueService = new BoutiqueService(bd);
         catalogueService = new CatalogueService(bd);
         stockService = new StockService(bd);
+        Caches.toutVider();          // la base est vidée : ce qui est en cache n'existe plus
 
         try (Connection c = bd.ouvrir(); Statement s = c.createStatement()) {
             s.execute("SET FOREIGN_KEY_CHECKS = 0");
@@ -215,5 +217,14 @@ class ReglesMetierTest {
         offreAwa.setPrix(new BigDecimal("1"));
         assertThrows(OperationInterditeException.class, () -> catalogueService.modifierOffre(moussa, offreAwa));
         assertThrows(OperationInterditeException.class, () -> stockService.approvisionner(moussa, offreAwa.getId(), 10, null));
+    }
+
+    @Test
+    @DisplayName("Cache : une catégorie créée apparaît tout de suite (invalidation)")
+    void cache_invalidationDesCategories() throws SQLException {
+        int avant = catalogueService.listerCategories().size();      // lu en base puis mis en cache
+        assertEquals(avant, catalogueService.listerCategories().size()); // servi par le cache
+        catalogueService.creerCategorie(admin, "Mode", null, null);   // vide le cache
+        assertEquals(avant + 1, catalogueService.listerCategories().size());
     }
 }

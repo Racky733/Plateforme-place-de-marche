@@ -29,6 +29,7 @@ import sn.isep.marketplace.modele.Produit;
 import sn.isep.marketplace.modele.Role;
 import sn.isep.marketplace.modele.TypeMouvement;
 import sn.isep.marketplace.modele.Utilisateur;
+import sn.isep.marketplace.util.Caches;
 import sn.isep.marketplace.util.ConnexionBD;
 
 public class CatalogueService {
@@ -56,6 +57,8 @@ public class CatalogueService {
         try (Connection c = bd.ouvrir()) {
             categorieDao.inserer(c, cat);
         }
+        Caches.CATEGORIES.vider();
+        Caches.viderRecherches();
         return cat;
     }
 
@@ -64,12 +67,19 @@ public class CatalogueService {
         try (Connection c = bd.ouvrir()) {
             categorieDao.modifier(c, cat);
         }
+        Caches.CATEGORIES.vider();
+        Caches.viderRecherches();
     }
 
     public List<Categorie> listerCategories() throws SQLException {
-        try (Connection c = bd.ouvrir()) {
-            return categorieDao.listerToutes(c);
+        List<Categorie> categories = Caches.CATEGORIES.lire("toutes");
+        if (categories == null) {
+            try (Connection c = bd.ouvrir()) {
+                categories = categorieDao.listerToutes(c);
+            }
+            Caches.CATEGORIES.mettre("toutes", categories);
         }
+        return categories;
     }
 
     public List<Categorie> listerSousCategories(Categorie parent) throws SQLException {
@@ -101,10 +111,15 @@ public class CatalogueService {
                 throw e;
             }
         }
+        Caches.viderRecherches();
         return produit;
     }
 
     public Produit ficheProduit(long produitId) throws SQLException {
+        Produit enCache = Caches.FICHES.lire("produit-" + produitId);
+        if (enCache != null) {
+            return enCache;
+        }
         try (Connection c = bd.ouvrir()) {
             Optional<Produit> trouve = produitDao.trouverParId(c, produitId);
             if (trouve.isEmpty()) {
@@ -112,6 +127,7 @@ public class CatalogueService {
             }
             Produit p = trouve.get();
             p.setAttributs(attributDao.listerParProduit(c, p));
+            Caches.FICHES.mettre("produit-" + produitId, p);
             return p;
         }
     }
@@ -131,7 +147,7 @@ public class CatalogueService {
     // ---------- Offres (EF-07, EF-08, RG-01, RG-02) ----------
 
     public Offre publierOffre(Utilisateur vendeur, Produit produit, BigDecimal prix,
-        EtatOffre etat, int stockInitial) throws SQLException {
+                              EtatOffre etat, int stockInitial) throws SQLException {
         verifierRole(vendeur, Role.VENDEUR);
         if (prix == null || prix.compareTo(BigDecimal.ZERO) <= 0) {
             throw new OperationInterditeException("Le prix doit être supérieur à 0.");
@@ -159,6 +175,8 @@ public class CatalogueService {
                 c.rollback();
                 throw e;
             }
+            Caches.viderRecherches();
+            Caches.OFFRES.invalider("offres-" + produit.getId());
             return offre;
         }
     }
@@ -176,6 +194,8 @@ public class CatalogueService {
             }
             offreDao.modifier(c, offre);
         }
+        Caches.viderRecherches();
+        Caches.OFFRES.invalider("offres-" + offre.getProduit().getId());
     }
 
     public List<Offre> listerMesOffres(Utilisateur vendeur) throws SQLException {
@@ -193,9 +213,15 @@ public class CatalogueService {
     }
 
     public List<Offre> listerOffresDuProduit(Produit produit) throws SQLException {
-        try (Connection c = bd.ouvrir()) {
-            return offreDao.listerActivesParProduit(c, produit);
+        String cle = "offres-" + produit.getId();
+        List<Offre> offres = Caches.OFFRES.lire(cle);
+        if (offres == null) {
+            try (Connection c = bd.ouvrir()) {
+                offres = offreDao.listerActivesParProduit(c, produit);
+            }
+            Caches.OFFRES.mettre(cle, offres);
         }
+        return offres;
     }
 
     // ---------- Aides privées ----------

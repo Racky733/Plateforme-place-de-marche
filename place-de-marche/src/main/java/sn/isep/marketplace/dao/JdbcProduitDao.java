@@ -18,6 +18,10 @@ public class JdbcProduitDao implements ProduitDao {
     private static final String SQL_PAR_ID = "SELECT * FROM produit WHERE id = ?";
     private static final String SQL_PAR_CATEGORIE = "SELECT * FROM produit WHERE categorie_id = ? ORDER BY nom LIMIT 50";
     private static final String SQL_PAR_NOM = "SELECT * FROM produit WHERE nom LIKE ? ORDER BY nom LIMIT 50";
+    // Pagination classique : MySQL lit (et jette) toutes les lignes avant OFFSET -> de plus en plus lent
+    private static final String SQL_PAGE_OFFSET = "SELECT * FROM produit ORDER BY id DESC LIMIT ? OFFSET ?";
+    // Pagination par curseur (keyset) : on repart du dernier id vu -> même vitesse à la page 1 et à la page 400
+    private static final String SQL_PAGE_KEYSET = "SELECT * FROM produit WHERE id < ? ORDER BY id DESC LIMIT ?";
     private static final String SQL_MODIFIER = "UPDATE produit SET categorie_id = ?, nom = ?, description = ?, marque = ? WHERE id = ?";
 
     @Override
@@ -69,6 +73,25 @@ public class JdbcProduitDao implements ProduitDao {
             ps.setString(4, p.getMarque());
             ps.setLong(5, p.getId());
             ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public List<Produit> listerPage(Connection c, int page, int taille) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SQL_PAGE_OFFSET)) {
+            ps.setInt(1, taille);
+            ps.setInt(2, (page - 1) * taille);
+            return lirePlusieurs(ps);
+        }
+    }
+
+    // Première page : dernierId = Long.MAX_VALUE ; page suivante : l'id du dernier produit affiché
+    @Override
+    public List<Produit> listerApres(Connection c, long dernierId, int taille) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SQL_PAGE_KEYSET)) {
+            ps.setLong(1, dernierId);
+            ps.setInt(2, taille);
+            return lirePlusieurs(ps);
         }
     }
 
