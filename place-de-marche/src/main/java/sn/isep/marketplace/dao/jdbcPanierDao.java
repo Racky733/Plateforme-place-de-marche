@@ -1,3 +1,4 @@
+
 package sn.isep.marketplace.dao;
 
 import java.sql.Connection;
@@ -6,81 +7,97 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import sn.isep.marketplace.modele.Panier;
-//import sn.isep.marketplace.modele.StatutPanier;
 
-public class jdbcPanierDao {
-    
-
+public class jdbcPanierDao implements PanierDao {
 
     private static final String SQL_INSERER =
-        "INSERT INTO panier (numero, utilisateur_id, adresse_id, " +
-        "date_creation, date_expiration, statut, montant) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        "INSERT INTO panier (utilisateur_id, date_mise_a_jour) " +
+        "VALUES (?, ?)";
 
     private static final String SQL_PAR_ID =
         "SELECT * FROM panier WHERE id = ?";
 
     private static final String SQL_PAR_UTILISATEUR =
-        "SELECT * FROM panier WHERE utilisateur_id = ? ORDER BY date_creation DESC";
-
-    private static final String SQL_MODIFIER =
-        "UPDATE panier SET numero = ?, utilisateur_id = ?, " +
-        "adresse_id = ?, date_expiration = ?, statut = ?, montant = ? " +
-        "WHERE id = ?";
-
-    private static final String SQL_MODIFIER_STATUT =
-        "UPDATE Panier SET statut = ? WHERE id = ?";
+        "SELECT * FROM panier WHERE utilisateur_id = ?";
 
     private static final String SQL_SUPPRIMER =
-        "DELETE FROM Panier WHERE id = ?";
+        "DELETE FROM panier WHERE id = ?";
 
 
-    // INSERER UNE Panier
-   // @Override
-    public void inserer(Connection c, Panier p) throws SQLException {
+    // INSERER UN PANIER
+    //@Override
+    public void inserer(Connection c, Panier panier)
+            throws SQLException {
 
         try (PreparedStatement ps = c.prepareStatement(
                 SQL_INSERER, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setLong(2, p.getUtilisateurId());
+            ps.setLong(1, panier.getUtilisateurId());
 
-            ps.setTimestamp(4, Timestamp.valueOf(p.getDateMiseAjour()));
+            ps.setTimestamp(2,
+                Timestamp.valueOf(panier.getDateMiseAjour()));
 
             ps.executeUpdate();
 
             try (ResultSet cles = ps.getGeneratedKeys()) {
                 if (cles.next()) {
-                    p.setId(cles.getLong(1));
+                    panier.setId(cles.getLong(1));
                 }
             }
         }
     }
 
 
-
-
-
-
-    // MODIFIER UNE Panier
+    // RECHERCHER UN PANIER PAR ID
     //@Override
-    public void modifier(Connection c, Panier Panier)
+    public Optional<Panier> trouverParId(Connection c, long id)
             throws SQLException {
 
-        try (PreparedStatement ps = c.prepareStatement(SQL_MODIFIER)) {
-            ps.setLong(2, Panier.getUtilisateurId());
-            ps.setLong(7, Panier.getId());
-            ps.executeUpdate();
+        try (PreparedStatement ps = c.prepareStatement(SQL_PAR_ID)) {
+
+            ps.setLong(1, id);
+
+            return lireUne(ps);
+        }
+    }
+
+
+    // RECHERCHER LE PANIER D'UN UTILISATEUR
+   // @Override
+    public Optional<Panier> trouverParUtilisateur(
+            Connection c, long utilisateurId) throws SQLException {
+
+        try (PreparedStatement ps =
+                c.prepareStatement(SQL_PAR_UTILISATEUR)) {
+
+            ps.setLong(1, utilisateurId);
+
+            return lireUne(ps);
         }
     }
 
 
 
-    // CONVERTIR RESULTSET EN OBJET Panier
+    // LIRE UN PANIER
+    private Optional<Panier> lireUne(PreparedStatement ps)
+            throws SQLException {
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                Panier p = versObjet(rs);
+                return Optional.of(p);
+            }
+
+            return Optional.empty();
+        }
+    }
+
+
+    // CONVERTIR RESULTSET EN OBJET PANIER
     private Panier versObjet(ResultSet rs) throws SQLException {
 
         Panier p = new Panier();
@@ -88,15 +105,12 @@ public class jdbcPanierDao {
         p.setId(rs.getLong("id"));
         p.setUtilisateurId(rs.getLong("utilisateur_id"));
 
-        Timestamp miseAjour = rs.getTimestamp("date_mise_a_jour");
-        if (miseAjour != null) {
-            p.setDateMiseAjour
-            (miseAjour.toLocalDateTime());
+        Timestamp date = rs.getTimestamp("date_mise_a_jour");
+
+        if (date != null) {
+            p.setDateMiseAjour(date.toLocalDateTime());
         }
 
         return p;
     }
 }
-
-
-
