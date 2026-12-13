@@ -54,28 +54,31 @@ public class Commande {
         // La logique de division sera ajoutée ici
         
     }
-    public void setId(){
+    public void setId(long id){
         this.id = id;
     }
-    public void setNumero(){
+    public void setNumero(String numero){
         this.numero = numero;
     }
-    public void setUtilisateurId(){
+    public void setUtilisateurId(long utilisateur){
         this.utilisateurId = utilisateurId;
     }
-    public void setAdresseId(){
+    public void setAdresseId(long adresseId){
         this.adresseId = adresseId;
     }
-    public void setDateCreation(){
+    public void setDateCreation(LocalDateTime dateCreation){
         this.dateCreation = LocalDateTime.now();
     }
-    public void setDateExpiration(){
+    public void setDateExpiration(LocalDateTime dateExpiration){
         this.dateExpiration = dateExpiration;
     }
-    public void setStatutCommande(){
+    public void setStatut(StatutCommande statut){
         this.statut = statut.EN_ATTENTE;
     }
-    public long getid(){
+    public void setMontant(long montant){
+        this.montant = montant;
+    }
+    public long getId(){
         return id;
     }
     public String getNumero(){
@@ -95,5 +98,8 @@ public class Commande {
     }
     public StatutCommande getStatutCommande(){
         return statut;
+    }
+    public long getMontant(){
+        return montant;
     }
 }
