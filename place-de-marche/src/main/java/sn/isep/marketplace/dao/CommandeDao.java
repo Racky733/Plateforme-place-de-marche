@@ -16,9 +16,6 @@ public interface CommandeDao {
     
     Optional<Commande> trouverParId(Connection c, long id) throws SQLException;
 
-    List<Commande> listerToutes(Connection c) throws SQLException;
-
-    List<Commande> listerSousCommandes(Connection c, Commande parent) throws SQLException;
 
     void modifier(Connection c, Commande commande) throws SQLException;
 }

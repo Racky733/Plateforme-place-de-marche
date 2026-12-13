@@ -14,10 +14,8 @@ import sn.isep.marketplace.modele.Panier;
     
     Optional<Panier> trouverParId(Connection c, long id) throws SQLException;
 
-    List<Panier> listerToutes(Connection c) throws SQLException;
+    public Optional<Panier> trouverParUtilisateur(Connection c, long utilisateurId) throws SQLException;
 
-    List<Panier> listerSousPaniers(Connection c, Panier parent) throws SQLException;
 
-    void modifier(Connection c, Panier Panier) throws SQLException;
 }
 

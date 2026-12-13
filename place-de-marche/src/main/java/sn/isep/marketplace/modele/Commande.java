@@ -9,8 +9,8 @@ public class Commande {
 
     private long id;
     private String numero;
-    private long utilisateur_id;
-    private long adresse_id;
+    private long utilisateurId;
+    private long adresseId;
     private LocalDateTime dateCreation;
     private LocalDateTime dateExpiration;
     private StatutCommande statut;
@@ -19,18 +19,6 @@ public class Commande {
     // Une commande possède plusieurs sous-commandes
     private List<SousCommande> sousCommandes = new ArrayList<>();
 
-    public Commande(long id, String numero, long utilisateur_id,
-                    long adresse_id, long montant) {
-
-        this.id = id;
-        this.numero = numero;
-        this.utilisateur_id = utilisateur_id;
-        this.adresse_id = adresse_id;
-        this.dateCreation = LocalDateTime.now();
-        this.dateExpiration = dateCreation.plusDays(7);
-        this.statut = StatutCommande.EN_ATTENTE;
-        this.montant = montant;
-    }
 
     public class SousCommande {
 
@@ -64,5 +52,54 @@ public class Commande {
 
     public void division() {
         // La logique de division sera ajoutée ici
+        
+    }
+    public void setId(long id){
+        this.id = id;
+    }
+    public void setNumero(String numero){
+        this.numero = numero;
+    }
+    public void setUtilisateurId(long utilisateur){
+        this.utilisateurId = utilisateurId;
+    }
+    public void setAdresseId(long adresseId){
+        this.adresseId = adresseId;
+    }
+    public void setDateCreation(LocalDateTime dateCreation){
+        this.dateCreation = LocalDateTime.now();
+    }
+    public void setDateExpiration(LocalDateTime dateExpiration){
+        this.dateExpiration = dateExpiration;
+    }
+    public void setStatut(StatutCommande statut){
+        this.statut = statut.EN_ATTENTE;
+    }
+    public void setMontant(long montant){
+        this.montant = montant;
+    }
+    public long getId(){
+        return id;
+    }
+    public String getNumero(){
+        return numero;
+    }
+    public long getUtilisateurId(){
+        return utilisateurId;
+    }
+    public long getAdresseId(){
+        return adresseId;
+    }
+    public LocalDateTime getDateCreation(){
+        return dateCreation;
+    }
+    public LocalDateTime getDateExpiration(){
+        return dateExpiration;
+    }
+    public StatutCommande getStatutCommande(){
+        return statut;
+    }
+    public long getMontant(){
+        return montant;
     }
 }
