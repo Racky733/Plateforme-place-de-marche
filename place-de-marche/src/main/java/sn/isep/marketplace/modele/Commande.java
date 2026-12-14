@@ -41,6 +41,45 @@ public class Commande {
             this.montantNet = sousTotal - commission;
             this.statut = StatutCommande.EN_ATTENTE;
         }
+        public void setId(long id){
+            this.id = id;
+        }
+        public void setCommandeId(long commandeId){
+            this.commandeId = commandeId;
+        }
+        public void setBoutiqueId(long boutiqueId){
+            this.boutiqueId = boutiqueId;
+        }
+        public void setSousTotal(long sousTotal){
+            this.sousTotal = sousTotal;
+        }
+        public void setCommission(long commission){
+            this.commission = commission;
+        }
+        public void setStatut(StatutCommande statut){
+            this.statut = statut;
+        }
+        public long getId(){
+            return id;
+        }
+        public long getCommandeId(){
+            return commandeId;
+        }
+        public long getBoutiqueId(){
+            return boutiqueId;
+        }
+        public long getSousTotal(){
+            return sousTotal;
+        }
+        public long getCommission(){
+            return commission;
+        }
+        public long getMontantNet(){
+            return montantNet;
+        }
+        public StatutCommande getStatut(){
+            return statut;
+        }
     }
 
     // Création d'une sous-commande

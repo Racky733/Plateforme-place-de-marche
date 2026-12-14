@@ -19,7 +19,7 @@ public class JdbcBoutiqueDao implements BoutiqueDao {
 
     private static final String SQL_INSERER =
         "INSERT INTO boutique (utilisateur_id, nom, description, coordonnees_reversement, statut, taux_commission) "
-      + "VALUES (?, ?, ?, ?, ?, ?)";
+    + "VALUES (?, ?, ?, ?, ?, ?)";
     private static final String SQL_PAR_ID = "SELECT * FROM boutique WHERE id = ?";
     private static final String SQL_PAR_PROPRIETAIRE = "SELECT * FROM boutique WHERE utilisateur_id = ?";
     private static final String SQL_PAR_STATUT = "SELECT * FROM boutique WHERE statut = ? ORDER BY date_creation";
