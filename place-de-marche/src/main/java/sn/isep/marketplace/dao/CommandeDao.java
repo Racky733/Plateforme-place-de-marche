@@ -18,4 +18,6 @@ public interface CommandeDao {
 
 
     void modifier(Connection c, Commande commande) throws SQLException;
+
+        public void supprimer(Connection c, long id) throws SQLException;
 }

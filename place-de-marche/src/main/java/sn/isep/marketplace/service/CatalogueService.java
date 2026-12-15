@@ -147,7 +147,7 @@ public class CatalogueService {
     // ---------- Offres (EF-07, EF-08, RG-01, RG-02) ----------
 
     public Offre publierOffre(Utilisateur vendeur, Produit produit, BigDecimal prix,
-                              EtatOffre etat, int stockInitial) throws SQLException {
+        EtatOffre etat, int stockInitial) throws SQLException {
         verifierRole(vendeur, Role.VENDEUR);
         if (prix == null || prix.compareTo(BigDecimal.ZERO) <= 0) {
             throw new OperationInterditeException("Le prix doit être supérieur à 0.");

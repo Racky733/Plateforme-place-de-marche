@@ -81,7 +81,12 @@ public class Commande {
             return statut;
         }
     }
-
+public List<SousCommande> getSousCommandes() {
+    return sousCommandes;
+}
+public void ajouterSousCommande(SousCommande sousCommande) {
+    sousCommandes.add(sousCommande);
+}
     // Création d'une sous-commande
     public void ajouterSousCommande(long id, long boutiqueId, long sousTotal, long commission) {
         SousCommande sousCommande =
